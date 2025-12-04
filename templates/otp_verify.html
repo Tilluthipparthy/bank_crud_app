@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form action="{% url 'otp_verification' %}" method="post">
+        {% csrf_token %}
+        <label for="otp_number">enter otp</label>
+        <input type="text" name="otp_number" placeholder="enter your otp here">
+        <button type="sumbit">verify</button>
+
+
+
+    </form>
+    
+</body>
+</html>

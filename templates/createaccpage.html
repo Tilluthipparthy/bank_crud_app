@@ -1,0 +1,86 @@
+{% extends "banknav.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'bank.css' %}">
+
+
+{% block content %}
+
+
+
+<form action="" method="post" class="cre_form" >
+    {%csrf_token%}
+    <div class="row row-cols-2 container">
+        
+
+    <div class="col">{{form.acc_holder_name|as_crispy_field}}</div>
+    <div class="col">{{form.create_acc_number|as_crispy_field}}</div>
+    <div class="col">{{form.acc_holder_age|as_crispy_field}}</div>
+    <div class="col">{{form.acc_holder_pancard|as_crispy_field}}</div>
+    <div class="col">{{form.acc_holder_country|as_crispy_field}}</div>
+    <div class="col">{{form.country_postalcode|as_crispy_field}}</div>
+    <input type="hidden" name="" id="input" value="{{check|join:','}}">
+    
+    </div>
+    <center>
+        <button type="submit" onclick="sub(event)"class="btn btn-success">CREATE ACCOUNT</button>
+        <i>already have account ??</i>
+        <a href="{% url 'loginpage'  %}" class="btn  btn-success">Login</a>
+
+
+
+    </center>
+    
+        
+
+    </form>
+    <script>
+        let check=document.getElementById("input").value.split(",")
+
+        console.log(check)
+        console.log(typeof(check))
+        
+        function sub(event){
+            let num1=document.getElementById("id_create_acc_number").value
+            
+           
+            let num2=document.getElementById("id_acc_holder_name").value
+            let num3=document.getElementById("id_acc_holder_age").value
+            
+            let num5=document.getElementById("id_acc_holder_country").value
+            let num6=document.getElementById("id_country_postalcode").value
+            
+              if(!num1&&!num2&&!num3&&!num5&&!num6){
+                return;
+
+              }
+           
+
+             else if(num1.length==12 && num1.length>0 && !check.includes(num1) && num2.length>0 && num3.length>0 &&num5.length>0 && num6.length>0 && /^\d+$/.test(num1)){
+                alert("account successfully created")
+                
+            }
+
+            else if(num1.length!=12 && num1>0){
+                alert("account number must be 12 digits")
+                event.preventDefault()}
+
+
+            else if(check.includes(num1)){
+                alert("account number already exists try another number")
+                event.preventDefault()}
+            
+
+            else if(/^[a-zA-Z]+$/.test(num1)){
+                alert("account number must be numbers only")
+                event.preventDefault()}
+            }
+      
+            
+</script>
+    
+
+
+
+
+{% endblock%}

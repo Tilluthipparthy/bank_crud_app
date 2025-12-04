@@ -1,0 +1,19 @@
+{% extends "banknav.html" %}
+{% block content %}
+{% load crispy_forms_tags %}
+<form action="" method="post" class="cre_form" >
+    {%csrf_token%}
+    <div class="main">
+
+    <div class="f1">{{form.acc_holder_name|as_crispy_field}}</div>
+    <div class="f3">{{form.acc_holder_age|as_crispy_field}}</div>
+    <div class="f4">{{form.acc_holder_pancard|as_crispy_field}}</div>
+    <div class="f5">{{form.acc_holder_country|as_crispy_field}}</div>
+    <div class="f6">{{form.country_postalcode|as_crispy_field}}</div>
+    <input type="hidden" name="" id="input" value="{{check|join:','}}">
+    
+    </div>
+    <center>
+        <button type="submit" onclick="sub()"class="btn btn-success">save</button>
+     </center>
+{% endblock %}

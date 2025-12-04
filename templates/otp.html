@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form action="{% url 'sending_otp'%}" method="post">
+        {% csrf_token %}
+
+      
+        <label for="user_email_address">enter yor email</label>
+        <input type="email" name="user_email_address" id="email" placeholder="example@gmail.com">
+        <button type="submit" onclick="add()">send otp</button>
+
+
+
+    </form>
+    
+    <script>
+        let pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        function add(){
+        let e_email=document.getElementById("email").value
+        if(!pattern.test(e_email)){
+            alert("enter valid mail")
+        }
+        else{
+            alert("otp has sent to your mail")
+        }}
+
+
+    </script>
+    
+</body>
+</html>

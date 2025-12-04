@@ -1,0 +1,71 @@
+{% extends "banknav.html" %}
+{% block content %}
+{% load crispy_forms_tags %}
+<style>
+    #form2{
+        margin-top: 25px;
+
+    }
+    h1,h4{
+        color:white
+    }
+   
+
+</style>
+
+<center><div class="d1">
+    <h1>welcome to xyz bank!!!</h1>
+    <h4>NAME={{account.acc_holder_name}}</h4>
+    <h4>NUMBER={{account.create_acc_number}}</h4>
+    <h4 id="">AVAILABLE BALANCE={{account.balance}}</h4>
+    <input type="hidden" name="" id="balance" value="{{account.balance}}">
+</div>
+<form action="{% url 'update' %}" method="post">
+    {% csrf_token %}
+    <label for="depo_amount">enter deposite amount </label>
+    <input type="hidden" name="acc_num" value="{{account.create_acc_number}}">
+    <input type="number" name="depo_amount" placeholder="enter number" required>
+    <button type="submit" class="btn btn-primary" >deposite</button>
+</form>
+<form action="{% url 'withdraw' %}" method="post" id="form2">
+    {% csrf_token %}
+    <input type="hidden" name="with_acc_num" value="{{account.create_acc_number}}">
+    <label for="">enter withdraw amount </label>
+    <input type="number" name="with_amount" id="withdraw_amt" placeholder="enter number" required>
+    <button type="submit" class="btn btn-primary" onclick="add()" >withdraw</button>
+    
+
+
+
+
+</form>
+<a href="{% url 'dele' account.create_acc_number %}"class="btn btn-danger">delete</a>
+<a type="submit"  href="{% url 'update_acc' account.create_acc_number %}" class= "btn btn-primary" >update</a>
+<a href="{% url 'loginpage' %}" class="btn btn-primary">Logout</a>
+
+</form>
+</center>
+
+<script>
+   
+    function add(){
+        let bal=document.getElementById("balance").value
+        let with_amt=parseFloat(document.getElementById('withdraw_amt').value) 
+        if (with_amt>bal){
+            alert("insufficient balance");
+    }}
+    
+
+
+</script>
+
+
+
+
+
+
+
+
+
+
+{% endblock%}

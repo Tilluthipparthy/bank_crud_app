@@ -1,0 +1,109 @@
+/* Base styles */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #f0f2f5;
+ background: url("6379114.jpg") no-repeat center center fixed;
+  background-size: cover;
+}
+
+/* Navigation bar */
+#nav_bar {
+  background-color: #004080;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+.nav1 h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.nav1 p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.nav1 h5 {
+  margin: 5px 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Form wrapper */
+form.cre_form {
+
+  background: rgba(148, 127, 230, 0.85); /* semi-transparent white */
+  padding: 40px;
+  margin: 50px auto;
+  border-radius: 10px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  max-width: 900px;
+}
+
+/* Form headline */
+.cre_form h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #004080;
+  font-weight: bold;
+  font-size: 28px;
+}
+
+/* Form layout */
+.cre_form .row {
+  margin-bottom: 20px;
+}
+
+.cre_form center {
+  margin-top: 30px;
+}
+
+/* Buttons */
+.cre_form .btn-success {
+  margin: 10px;
+  padding: 10px 25px;
+  font-weight: bold;
+  border-radius: 6px;
+  background-color: #007b5e;
+  border: none;
+  transition: background-color 0.3s ease;
+}
+
+.cre_form .btn-success:hover {
+  background-color: #005f47;
+  color: #fff;
+}
+/* Transparent input fields */
+.cre_form input[type="text"],
+.cre_form input[type="number"],
+.cre_form input[type="file"],
+.cre_form input[type="email"],
+.cre_form input[type="password"] {
+  background-color: rgba(255, 255, 255, 0.2); /* semi-transparent white */
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 14px;
+  color: #000; /* ensure text is readable */
+}
+
+/* Optional: placeholder styling */
+.cre_form input::placeholder {
+  color: #555;
+  opacity: 0.8;
+}
+
+/* Login form wrapper */
+/* Target all inputs inside your login form */
+
+.cre_form2 {
+  background-color: rgba(255, 255, 255, 0.2); /* light semi-transparent white */
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  max-width: 400px;
+  margin: 0 auto;
+}

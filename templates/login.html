@@ -1,0 +1,80 @@
+{% extends "banknav.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+
+<link rel="stylesheet" href="{% static 'bank.css' %}">
+
+
+{% block content %}
+
+
+
+<div class="d-flex justify-content-center align-items-center min-vh-100">
+  <form action="" method="post" class="cre_form2">
+    {% csrf_token %}
+    <div class="container-sm">
+      <div class="row row-cols-1">
+        <div class="col">{{ loginform.enter_your_name|as_crispy_field }}</div>
+        <div class="col">{{ loginform.account_number|as_crispy_field }}</div>
+        <div class="text-center mt-3">
+          <button class="btn btn-success" onclick="add(event)">Login</button>
+        </div>
+        <input type="hidden" id="input1" value="{{ logincheck1|join:',' }}">
+        <input type="hidden" id="input2" value="{{ logincheck2|join:',' }}">
+      </div>
+    </div>
+  </form>
+</div>
+<script>
+    let num1 = document.getElementById("input1").value.split(",");
+    let num2 = document.getElementById("input2").value.split(",");
+    console.log(num1)
+    console.log(num2)
+    
+    let result = num1.map((name, index) => {
+        return { name: name,
+            account_number: num2[index] };
+    });
+    console.log(result)
+
+       
+    function add(event) {
+     
+        
+       
+        let input1 = document.getElementById("id_enter_your_name").value // Add toLowerCase()
+        let input2 = document.getElementById("id_account_number").value
+
+        let search = result.filter(item => item.account_number === input2);
+       
+        if (!input1||!input2){
+          
+            return;
+        }
+        else if (/^[a-zA-Z]+$/.test(input2) || /^\d+$/.test(input1)) {
+            alert("Invalid credentials");
+              event.preventDefault();
+           
+        }
+        else if (search.length==0) {
+            alert("Account not found");
+              event.preventDefault();
+        
+        }
+        else if (search[0].name !== input1) {
+            alert("Invalid user name or acc number");
+              event.preventDefault();
+             
+        }
+      
+    }
+</script>
+
+
+
+
+
+
+
+{% endblock%}
