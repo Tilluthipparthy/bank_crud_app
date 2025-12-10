@@ -8,6 +8,7 @@ class createaccount(models.Model):
     create_acc_number=models.CharField(max_length=20,unique=True)
     acc_holder_name=models.CharField(max_length=100)
     acc_holder_age=models.IntegerField()
+    acc_email = models.EmailField(unique=True, null=True, blank=True)
     acc_holder_pancard=models.FileField(default="image.jpeg")
     acc_holder_country=models.CharField(max_length=100)
     country_postalcode=models.IntegerField()
@@ -17,7 +18,7 @@ class createaccount(models.Model):
         return self.acc_holder_name
 
 class login(models.Model):
-    account_number=models.CharField(max_length=20)
+    enter_email_id=models.EmailField(unique=True, null=True, blank=True)
     enter_your_name=models.CharField(max_length=100)
 
     def __str__(self):

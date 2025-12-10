@@ -2,79 +2,112 @@
 {% load crispy_forms_tags %}
 {% load static %}
 
-
 <link rel="stylesheet" href="{% static 'bank.css' %}">
 
-
 {% block content %}
-
-
-
 <div class="d-flex justify-content-center align-items-center min-vh-100">
-  <form action="" method="post" class="cre_form2">
+  <form method="post" class="cre_form2">
     {% csrf_token %}
     <div class="container-sm">
       <div class="row row-cols-1">
+
+        <!-- Login form fields -->
         <div class="col">{{ loginform.enter_your_name|as_crispy_field }}</div>
-        <div class="col">{{ loginform.account_number|as_crispy_field }}</div>
+        <div class="col">{{ loginform.enter_email_id|as_crispy_field }}</div>
+
+        <!-- Login button submits to sending_otp -->
         <div class="text-center mt-3">
-          <button class="btn btn-success" onclick="add(event)">Login</button>
+          <button id="login_btn" class="btn btn-success" type="submit"
+                  formaction="{% url 'sending_otp' %}" onclick="add(event)">
+            Login
+          </button>
         </div>
+
+        <!-- OTP input + Validate button (shown only if show_otp=True) -->
+       <div class="valid_input">
+        <input type="text" name="otp_number" id="valid_input_field"
+         class="form-control"
+         placeholder="Enter OTP"
+         {% if not show_otp %}hidden{% endif %}>
+</div>
+        <div class="text-center mt-3">
+          <button id="valid_btn" class="btn btn-success"
+                  formaction="{% url 'otp_verification' %}"
+                  {% if not show_otp %}hidden{% endif %}
+                  onclick="sub(event)">
+            Validate Otp
+          </button>
+        </div>
+
+        <!-- Hidden values for JS validation -->
         <input type="hidden" id="input1" value="{{ logincheck1|join:',' }}">
         <input type="hidden" id="input2" value="{{ logincheck2|join:',' }}">
+        <input type="hidden" id="input3" value="{{ otp_email|join:',' }}">
+        <input type="hidden" id="input4" value="{{ otp_values|join:',' }}">
+
       </div>
     </div>
   </form>
 </div>
+
 <script>
-    let num1 = document.getElementById("input1").value.split(",");
-    let num2 = document.getElementById("input2").value.split(",");
-    console.log(num1)
-    console.log(num2)
-    
-    let result = num1.map((name, index) => {
-        return { name: name,
-            account_number: num2[index] };
-    });
-    console.log(result)
+  let num1 = document.getElementById("input1").value.split(",");
+  let num2 = document.getElementById("input2").value.split(",");
+  let num3 = document.getElementById("input3").value.split(",");
+  let num4 = document.getElementById("input4").value.split(",");
 
-       
-    function add(event) {
-     
-        
-       
-        let input1 = document.getElementById("id_enter_your_name").value // Add toLowerCase()
-        let input2 = document.getElementById("id_account_number").value
+  let result = num1.map((name, index) => ({
+    name: name,
+    account_number: num2[index]
+  }));
 
-        let search = result.filter(item => item.account_number === input2);
-       
-        if (!input1||!input2){
-          
-            return;
-        }
-        else if (/^[a-zA-Z]+$/.test(input2) || /^\d+$/.test(input1)) {
-            alert("Invalid credentials");
-              event.preventDefault();
-           
-        }
-        else if (search.length==0) {
-            alert("Account not found");
-              event.preventDefault();
-        
-        }
-        else if (search[0].name !== input1) {
-            alert("Invalid user name or acc number");
-              event.preventDefault();
-             
-        }
-      
+  let otp_result = num3.map((otpmail, index) => ({
+    otpmail: otpmail,
+    otp_num: num4[index]
+  }));
+
+  function add(event) {
+    let input1 = document.getElementById("id_enter_your_name").value;
+    let input2 = document.getElementById("id_enter_email_id").value;
+
+    let search = result.filter(item => item.account_number === input2);
+
+    if (!input1 || !input2) {
+      event.preventDefault();
+      return;
+    } else if (/^[a-zA-Z]+$/.test(input2) || /^\d+$/.test(input1)) {
+      alert("Invalid credentials");
+      event.preventDefault();
+    } else if (search.length == 0) {
+      alert("Account not found");
+      event.preventDefault();
+    } else if (search[0].name !== input1) {
+      alert("Invalid user name or mail id");
+      event.preventDefault();
+    } else {
+      alert("OTP sent to your registered mail");
+      document.getElementById("id_enter_your_name").readOnly = true;
+      document.getElementById("id_enter_email_id").readOnly = true;
     }
+  }
+
+  
+  function sub(event) {
+    let enteredOtp = document.getElementById("valid_input_field").value;
+    let match = otp_result.filter(item => item.otp_num === enteredOtp);
+
+    // ✅ If no match found, OTP is wrong
+    if (match.length === 0) {
+      alert("Invalid OTP");
+      event.preventDefault();
+    } else {
+      // Optional: you can also double-check the first match
+      if (match[0].otp_num !== enteredOtp) {
+        alert("Invalid OTP");
+        event.preventDefault();
+      }
+    }
+  }
+
 </script>
-
-
-
-
-
-
-
-{% endblock%}
+{% endblock %}

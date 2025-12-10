@@ -45,32 +45,86 @@ def account_page(request):
 
 def loginmethod(request):
      if request.method=="GET":
+         otp_values=OTPRequest.objects.values_list('otp',flat=True).order_by('id')
+     
+         otp_email=OTPRequest.objects.values_list('email',flat=True).order_by('id')
+         
+
          loginform2=loginpage()
          login_check_names=createaccount.objects.values_list("acc_holder_name",flat=True).order_by("id")
-         login_check_accountnumber=createaccount.objects.values_list("create_acc_number",flat=True).order_by("id")
+         login_check_accountnumber=createaccount.objects.values_list("acc_email",flat=True).order_by("id")
 
-         return render(request,"login.html",{"loginform":loginform2,"logincheck1":list(login_check_names),"logincheck2":list(login_check_accountnumber)})
+         return render(request,"login.html",{"loginform":loginform2,"logincheck1":list(login_check_names),
+                                             "logincheck2":list(login_check_accountnumber),
+                                             "otp_values":list(otp_values),
+                                             "otp_email":list(otp_email)
+                                             })
      else:
          loginform2=loginpage(request.POST)
          if loginform2.is_valid():
-             x=loginform2.cleaned_data["enter_your_name"]
-             y=createaccount.objects.values_list("acc_holder_name",flat=True)
-             a=loginform2.cleaned_data["account_number"]
-             b=createaccount.objects.values_list("create_acc_number",flat=True)
-             
-             
-             if x in y and a in b and a.isdigit():
-                 account_name=loginform2.cleaned_data['enter_your_name']
-                 account_num =loginform2.cleaned_data['account_number']
-                 account = createaccount.objects.get(create_acc_number=account_num)
-                 if account_name==account.acc_holder_name and account_num==account.create_acc_number:
-                    loginform2.save()
-                    
-                    return render(request, 'details.html', {'account': account})
-                 else:
-                     return redirect("/loginpage")
-             else:
+                 loginform2.save()
                  return redirect("/loginpage")
+         else:
+                 return redirect("/loginpage")
+         
+
+
+def otp_sending(request):
+    if request.method == "POST":
+        form = loginpage(request.POST)
+
+        if form.is_valid():
+            get_user_mail = form.cleaned_data['enter_email_id']
+            pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+
+            if re.match(pattern, get_user_mail):
+                request.session['user_email_address'] = get_user_mail
+                checking_database = OTPRequest.objects.filter(email=get_user_mail).first()
+
+                if checking_database:
+                    # resend OTP
+                    resending_otp = mail_send(get_user_mail)
+                    checking_database.otp = str(resending_otp)
+                    checking_database.save()
+                else:
+                    # send new OTP
+                    sending_otp = mail_send(get_user_mail)
+                    if sending_otp:
+                        OTPRequest.objects.update_or_create(
+                            email=get_user_mail,
+                            defaults={'otp': str(sending_otp)}
+                        )
+
+                # ✅ Instead of redirect, render with flag so OTP field stays visible
+                return render(request, "login.html", {
+                    "loginform": form,
+                    "show_otp": True,
+                    "user_email": get_user_mail
+                })
+
+        # invalid form
+        return render(request, "login.html", {
+            "loginform": form,
+            "error": "Invalid form submission"
+        })
+
+    # GET request fallback
+    return redirect("loginpage")
+
+def otp_verification(request,):
+     if request.method=="POST":
+          entered_otp=request.POST.get('otp_number')
+
+          user_email=OTPRequest.objects.get(email=request.session.get('user_email_address'))
+          if entered_otp==user_email.otp:
+               user_email.is_verified=True
+               user_email.save()
+              
+
+               return redirect('nor_details')
+               
+          else:
+               return redirect('/loginpage')
               
              
              
@@ -113,9 +167,21 @@ def withdraw(request):
 
 
 
-def details(request, demo):
-    account = createaccount.objects.get(create_acc_number=demo)
-    return render(request, 'details.html', {'account':account})
+def details(request, demo=None):
+    if demo is None:
+        # Example: get account from session
+        user_email = request.session.get('user_email_address')
+        
+        if user_email:
+            account = createaccount.objects.get(acc_email=user_email)
+            return render(request, 'details.html', {'account': account})
+        else:
+            # fallback if no account found
+            return render(request, 'details.html')
+    else:
+        # demo provided → fetch by account number
+        account = createaccount.objects.get(create_acc_number=demo)
+        return render(request, 'details.html', {'account': account})
 
 def delete(request,demo):
      delete=createaccount.objects.get(create_acc_number=demo)
@@ -147,41 +213,9 @@ def page_render(request):
 
 
 
-'''def otp_sending(request):
-     if request.method=="POST":
-          get_user_mail=request.POST.get("user_email_address")
-          pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
-          if re.match(pattern, get_user_mail):
-               request.session['user_email_address']=get_user_mail
-               checking_database=OTPRequest.objects.filter(email=get_user_mail).first()
-               if checking_database:
-                    resending_otp=mail_send(get_user_mail)
-                    checking_database.otp=str(resending_otp)
-                    checking_database.save()
-                    messages.success(request,"your otp resend to your mail")
-                    return render(request,'otp_verify.html')
-               else:
-                    sending_otp=mail_send(get_user_mail)
-                    if sending_otp:
-                         OTPRequest.objects.update_or_create(email=get_user_mail,otp=str(sending_otp))
-                         messages.success(request,"your otp has send to your mail")
-                         return render(request,'otp_verify.html')
-          else:
-               return render(request,"otp.html")
-     else:
-          return render(request,"otp.html")
 
-def otp_verification(request):
-     if request.method=="POST":
-          entered_otp=request.POST.get('otp_number')
-          user_email=OTPRequest.objects.get(email=request.session.get('user_email_address'))
-          if entered_otp==user_email.otp:
-               user_email.is_verified=True
-               user_email.save()
-               return render(request,'otp_thanks.html')
-          else:
-               messages.error(request,"your otp is not correct")
-               return render(request,'otp_verify.html')'''
+               
+               
 
 
 
